@@ -1,0 +1,518 @@
+<title>Neopod Design Hours</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an internal studio tool shown to managers and designers
+   IDEA the Neopod cube: three faces (lime, blue, slate) become the page's three working colours
+   PICTURE the live week chart beside the log form; projects plotted by difficulty against hours
+   COLOUR white ground, charcoal ink, Neopod lime leads, Neopod blue supports, slate neutral
+   TYPE Outfit (close to the rounded wordmark) + Inter
+   LAYOUT header with logo and KPI strip; tabs; two columns on laptop, one column on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#d6dfd2,#070a0c);--sf:light-dark(#ffffff,#141b20);--sf2:light-dark(#edf2ea,#1d262c);
+--ink:light-dark(#1d2327,#eef2ee);--mut:light-dark(#5b6670,#a3aeb3);--line:light-dark(#c5cfc0,#2c373d);
+--lime:light-dark(#6fae0a,#9bd52a);--limeS:light-dark(#e7f4cf,#24331a);--green:#5e8e01;
+--blue:light-dark(#2d68ad,#5c96e0);--blueS:light-dark(#e0ebf8,#16263a);--slate:#788b79;
+--warn:light-dark(#c2410c,#fb923c);--warnS:light-dark(#fdeadf,#3a2214);--ok:light-dark(#3f7a00,#9bd52a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-block:20px 16px}
+.logo{width:64px;height:64px;border-radius:14px;background:#fff;padding:5px;flex:none;box-shadow:0 0 0 1px var(--line)}
+.logo img{width:100%;height:100%;object-fit:contain;display:block}
+.ttl{flex:1 1 260px}
+.ttl h1{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+.ttl p{margin:4px 0 0;color:var(--mut)}
+.wk{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:4px}
+.wk span{font-weight:600;padding:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stripe{height:6px;display:grid;grid-template-columns:3fr 2fr 1fr}
+.stripe i:nth-child(1){background:#8cc63f}.stripe i:nth-child(2){background:#2d68ad}.stripe i:nth-child(3){background:#788b79}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-block:16px 18px}
+.kpi{background:var(--sf);padding:12px 16px}
+.kpi b{display:block;font:700 clamp(24px,2.6vw,32px)/1.1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--mut);font-size:13px}
+.kpi em{font-style:normal;font-size:13px;font-weight:600}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;border:0;background:none;font:600 15px Inter,sans-serif;color:var(--mut);padding:12px 14px;border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--lime)}
+nav button:hover{color:var(--ink)}
+main{padding-block:22px 48px}
+.grid2{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.grid2{grid-template-columns:minmax(300px,380px) minmax(0,1fr)}}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgb(20 40 20/.06),0 4px 14px rgb(20 40 20/.06)}
+.card h2{font-size:22px;margin-bottom:12px}
+.card h3{font-size:17px;margin:18px 0 8px}
+label{display:block;font-weight:600;font-size:13px;margin:12px 0 5px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+textarea{min-height:64px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:0 12px}
+.btn{font:600 15px Inter,sans-serif;border:0;border-radius:10px;padding:11px 18px;min-height:44px;cursor:pointer;background:var(--lime);color:#10200a}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(1px)}
+.btn.sec{background:var(--sf);color:var(--ink);border:1px solid var(--line)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.sm{padding:6px 10px;min-height:34px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.quick button{flex:1;min-width:44px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.t0{background:var(--limeS);color:var(--ok)}.t1{background:var(--blueS);color:var(--blue)}.t2{background:#fff3d6;color:#8a5a00}.t3{background:var(--warnS);color:var(--warn)}
+:root[data-theme=dark] .t2{background:#3a2e12;color:#f5c45b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .t2{background:#3a2e12;color:#f5c45b}}
+.msg{font-size:13px;margin-top:10px;min-height:1.2em;color:var(--mut)}
+.msg.err{color:var(--warn)}.msg.ok{color:var(--ok)}
+.fig{position:relative;height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--sf);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.meter{height:12px;border-radius:999px;background:var(--sf2);overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:999px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pname{font-weight:600}.sub{color:var(--mut);font-size:13px}
+.score{display:flex;align-items:center;gap:8px;min-width:150px}
+.score b{font:700 20px Outfit,sans-serif;width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.score .meter{flex:1;height:8px}
+.list{display:grid;gap:6px;margin-top:6px}
+.ent{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--sf2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.ent .dot{width:10px;height:10px;border-radius:3px}
+.ent b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:18px;width:32px;height:32px;border-radius:8px}
+.x:hover{background:var(--warnS);color:var(--warn)}
+.empty{color:var(--mut);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.dumb{position:relative;height:28px;min-width:160px}
+.dumb .tr{position:absolute;left:0;right:0;top:13px;height:2px;background:var(--line)}
+.dumb .seg{position:absolute;top:11px;height:6px;border-radius:3px}
+.dumb .pt{position:absolute;top:6px;width:16px;height:16px;border-radius:50%;margin-left:-8px;border:3px solid var(--bg)}
+.mini{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:6px;background:var(--sf2)}
+.grid td,.grid th{text-align:center}.grid td:first-child,.grid th:first-child{text-align:left}
+.cell{display:block;width:100%;min-width:52px;border:0;border-radius:8px;padding:6px 4px;font:600 15px Inter,sans-serif;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;line-height:1.2}
+.cell small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.cell.ok{background:var(--limeS);box-shadow:inset 0 0 0 1px var(--ok)}.cell.gap{background:var(--warnS);box-shadow:inset 0 0 0 1px var(--warn)}.cell.none{background:var(--sf2)}.cell.empty0{background:none;color:var(--mut)}
+.cell.sel{outline:2px solid var(--blue);outline-offset:1px}
+.daybtn[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sub-in{width:90px;min-height:38px;padding:6px 8px;text-align:right}
+.formula{font:500 15px/1.7 Inter,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}
+.formula code{font:600 14px ui-monospace,Menlo,monospace;color:var(--blue)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;margin-top:12px}
+.sl label{margin:0}.sl output{font:700 16px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/-1;min-height:28px;padding:0;accent-color:var(--lime);border:0;background:none}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:8px;margin-top:10px}
+.tiers div{border-radius:10px;padding:8px 10px;font-size:13px}
+.tiers b{display:block;font:700 16px Outfit,sans-serif}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+.banner{background:var(--blueS);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:16px}
+.banner[hidden]{display:none}
+.confirm{display:inline-flex;gap:6px;align-items:center}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.hide-sm{display:none}.ent{grid-template-columns:auto minmax(0,1fr) auto}.ent .when{display:none}}
+@media(prefers-reduced-motion:no-preference){.meter i,.mini i{transition:width .4s ease}}
+</style>
+
+<header>
+  <div class="wrap top">
+    <div class="logo"><img alt="Neopod Systems" src="data:image/webp;base64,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"></div>
+    <div class="ttl"><h1>Design hours tracker</h1><span id="role" class="chip t0" style="margin-top:6px"></span><p>Where each designer's week goes, project by project, and how hard each project really is.</p></div>
+    <div class="wk" aria-label="Week"><button class="btn sec sm" id="wkPrev" aria-label="Previous week">‹</button><span id="wkLbl">Week</span><button class="btn sec sm" id="wkNext" aria-label="Next week">›</button></div>
+  </div>
+  <div class="stripe"><i></i><i></i><i></i></div>
+  <div class="wrap"><div class="kpis" id="kpis"></div>
+  <nav role="tablist" id="tabs">
+    <button role="tab" data-t="log" aria-selected="true">Log time</button>
+    <button role="tab" data-t="proj">Projects</button>
+    <button role="tab" data-t="cmp">Daily check</button>
+    <button role="tab" data-t="form">Difficulty formula</button>
+    <button role="tab" data-t="setup">Team and projects</button>
+  </nav></div>
+</header>
+
+<main class="wrap">
+  <div class="banner" id="status" hidden></div>
+
+  <section data-p="log">
+    <div class="grid2">
+      <form class="card" id="logForm" autocomplete="off">
+        <h2>Log hours</h2>
+        <label for="fDes">Designer</label><select id="fDes" required></select>
+        <label for="fProj">Project</label><select id="fProj" required></select>
+        <div id="fProjInfo" class="sub" style="margin-top:6px"></div>
+        <div class="row">
+          <div><label for="fDate">Date</label><input type="date" id="fDate" required></div>
+          <div><label for="fHrs">Hours</label><input type="number" id="fHrs" min="0.25" max="24" step="0.25" required placeholder="0.0"></div>
+        </div>
+        <div class="quick" id="quick"><button type="button" class="btn sec sm">0.5</button><button type="button" class="btn sec sm">1</button><button type="button" class="btn sec sm">2</button><button type="button" class="btn sec sm">4</button><button type="button" class="btn sec sm">8</button></div>
+        <label for="fTask">Task</label>
+        <select id="fTask"><option>Pod layout and planning</option><option>Revit modeling</option><option>Shop drawings</option><option>Wall panel detailing</option><option>MEP coordination</option><option>ECR / revisions</option><option>QA review</option><option>Client meetings</option></select>
+        <label for="fNote">Note <span class="sub">(optional)</span></label><textarea id="fNote" maxlength="300"></textarea>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="fSave">Log hours</button></div>
+        <div class="msg" id="fMsg"></div>
+        <h3 id="fSubH">Hours on timesheet for this day</h3>
+        <div style="display:flex;gap:10px"><input type="number" id="fSub" min="0" max="100" step="0.25" placeholder="e.g. 8"><button type="button" class="btn blue" id="fSubSave">Save</button></div>
+        <div class="msg" id="fSubMsg"></div>
+      </form>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h2 id="wTitle">This week</h2><span id="wSum" class="sub"></span></div>
+        <div class="meter" style="margin:4px 0 2px" id="wMeter"></div>
+        <div class="sub" id="wMeterLbl"></div>
+        <div class="fig" id="weekFig" style="margin-top:12px"></div>
+        <div class="legend" id="weekLeg"></div>
+        <h3>Entries this week</h3>
+        <div class="list" id="weekList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section data-p="proj" hidden>
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h2 id="scTitle">Hours against difficulty</h2><span class="sub">Each dot is a project, sized by pod count. All logged hours to date.</span></div>
+      <div class="fig" id="scFig"></div>
+    </div>
+    <div class="card"><h2>Project list</h2><div class="scroll"><table id="projTbl"></table></div>
+    <p class="note">Hours per point = logged hours ÷ difficulty score. Similar values mean effort tracks difficulty; outliers are worth a look.</p></div>
+  </section>
+
+  <section data-p="cmp" hidden>
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h2 id="cmpTitle">Daily check</h2>
+      <span class="legend" style="margin:0"><span><i style="background:var(--limeS);box-shadow:inset 0 0 0 1px var(--ok)"></i>Matched</span><span><i style="background:var(--warnS);box-shadow:inset 0 0 0 1px var(--warn)"></i>Gap</span><span><i style="background:var(--sf2)"></i>No timesheet</span></span></div>
+      <div class="scroll"><table id="gridTbl" class="grid"></table></div>
+      <p class="note">Each cell is hours logged to projects, over hours on the timesheet for that day. Pick a day to see the detail and enter timesheet hours.</p>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h2 id="dayTitle">Day detail</h2><span class="msg" id="dayMsg" style="margin:0"></span></div>
+      <div class="scroll"><table id="dayTbl"></table></div>
+      <p class="note">A gap within ±0.5 h counts as matched. Type timesheet hours straight into the table; they save when you leave the box.</p>
+    </div>
+  </section>
+
+  <section data-p="form" hidden>
+    <div class="grid2">
+      <div class="card">
+        <h2>Difficulty score</h2>
+        <div class="formula" id="fx"></div>
+        <div id="sliders"></div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="fxSave">Save formula</button><button class="btn sec" id="fxReset">Back to default</button></div>
+        <div class="msg" id="fxMsg"></div>
+      </div>
+      <div class="card">
+        <h2>Ranking with these settings</h2>
+        <div class="tiers" id="tiers"></div>
+        <div class="scroll" style="margin-top:12px"><table id="fxTbl"></table></div>
+        <p class="note">Moving a slider updates the ranking right away. Save to apply it for everyone.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-p="setup" hidden>
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h2>Managers</h2><span class="sub">They see every designer's hours. Give each one Editor access in the Share menu.</span></div>
+      <div id="mgrList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"></div>
+      <form id="mgrForm" style="display:flex;gap:10px;margin-top:12px;max-width:520px" autocomplete="off"><input id="mName" maxlength="60" placeholder="Add a manager by name" aria-label="Manager name"><button class="btn sec" id="mSave">Add</button></form>
+      <div class="msg" id="mMsg"></div>
+    </div>
+    <div class="grid2">
+      <form class="card" id="desForm" autocomplete="off">
+        <h2>Designers</h2>
+        <div class="row"><div><label for="dName">Name</label><input id="dName" required maxlength="60"></div>
+        <div><label for="dTarget">Weekly hours</label><input id="dTarget" type="number" min="0" max="80" step="0.5" value="40"></div></div>
+        <label for="dRole">Role</label><input id="dRole" maxlength="60" placeholder="e.g. Senior designer">
+        <div style="margin-top:14px;display:flex;gap:10px"><button class="btn" id="dSave">Add designer</button><button type="button" class="btn sec" id="dCancel" hidden>Cancel</button></div>
+        <div class="msg" id="dMsg"></div>
+        <div class="list" id="desList" style="margin-top:12px"></div>
+      </form>
+      <form class="card" id="prForm" autocomplete="off">
+        <h2>Projects</h2>
+        <div class="row"><div><label for="pName">Project name</label><input id="pName" required maxlength="80"></div>
+        <div><label for="pCode">Job number</label><input id="pCode" maxlength="30"></div></div>
+        <div class="row"><div><label for="pClient">Client</label><input id="pClient" maxlength="60"></div>
+        <div><label for="pStatus">Status</label><select id="pStatus"><option>Active</option><option>On hold</option><option>Complete</option></select></div></div>
+        <div class="row">
+          <div><label for="pPods">Pods</label><input id="pPods" type="number" min="0" step="1" placeholder="?"></div>
+          <div><label for="pTypes">Pod types</label><input id="pTypes" type="number" min="0" step="1" placeholder="?"></div>
+          <div><label for="pVar">Variants</label><input id="pVar" type="number" min="0" step="1" placeholder="?"></div>
+          <div><label for="pWalls">Neopod wall types</label><input id="pWalls" type="number" min="0" step="1" placeholder="?"></div>
+          <div><label for="pMep">MEP complexity (1–5)</label><input id="pMep" type="number" min="1" max="5" step="1" value="3"></div>
+          <div><label for="pBudget">Budgeted hours</label><input id="pBudget" type="number" min="0" step="1"></div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px"><button class="btn" id="pSave">Add project</button><button type="button" class="btn sec" id="pCancel" hidden>Cancel</button></div>
+        <div class="msg" id="pMsg"></div>
+        <div class="list" id="prList" style="margin-top:12px"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
+const fmt=h=>(Math.round(h*10)/10).toLocaleString(undefined,{maximumFractionDigits:1});
+const PAL=['#2d68ad','#8cc63f','#5e8e01','#4589eb','#788b79','#1b3f6b','#b5db6a','#9aa9c4','#3c5a40','#d4a72c'];
+const DEF={w:{pods:20,podTypes:30,variants:20,wallTypes:20,mep:10},cap:{pods:300,podTypes:12,variants:20,wallTypes:15}};
+const FACT=[['pods','Pods','pods','Number of pods built. Log scale, so 300 pods is not 10× harder than 30.'],['podTypes','Pod types','podTypes','Distinct pod designs to draw.'],['variants','Variants','variants','Mirrored, handed and finish options across the types.'],['wallTypes','Neopod wall types','wallTypes','Distinct wall panel assemblies to detail.'],['mep','MEP complexity','mep','Rated 1 (simple) to 5 (dense services).']];
+const TIERS=[[0,'Standard','t0'],[35,'Moderate','t1'],[55,'Complex','t2'],[75,'Very complex','t3']];
+let S={mgrs:[],des:[],proj:[],ent:[],sub:{},docs:{},me:null,mgr:false,user:null,fx:JSON.parse(JSON.stringify(DEF)),draft:null,canWrite:true,loaded:false};
+let db=null,tab='log',wk=monday(today());
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function pd(s){const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))}
+function iso(d){return d.toISOString().slice(0,10)}
+function addD(s,n){const d=pd(s);d.setUTCDate(d.getUTCDate()+n);return iso(d)}
+function monday(s){const d=pd(s);const k=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-k);return iso(d)}
+function wkLabel(s){const a=pd(s),b=pd(addD(s,6));const o={month:'short',day:'numeric',timeZone:'UTC'};return a.toLocaleDateString(undefined,o)+' – '+b.toLocaleDateString(undefined,o)}
+const fxOf=()=>S.draft||S.fx;
+const hasC=p=>['pods','podTypes','variants','wallTypes'].every(k=>p[k]!==null&&p[k]!==undefined&&p[k]!=='');
+const nv=v=>{const t=String(v).trim();return t===''?null:num(t)};
+const NEED='<span class="chip" style="background:var(--sf2);color:var(--mut)">Counts needed</span>';
+function score(p,f=fxOf()){if(!hasC(p))return null;
+  const part={pods:Math.min(1,Math.log1p(num(p.pods))/Math.log1p(f.cap.pods||1)),podTypes:Math.min(1,num(p.podTypes)/(f.cap.podTypes||1)),variants:Math.min(1,num(p.variants)/(f.cap.variants||1)),wallTypes:Math.min(1,num(p.wallTypes)/(f.cap.wallTypes||1)),mep:(Math.min(5,Math.max(1,num(p.mep)||1))-1)/4};
+  let W=0,s=0;for(const k in f.w){W+=num(f.w[k]);s+=num(f.w[k])*(part[k]||0)}
+  return W?Math.round(100*s/W):0}
+const tier=sc=>{let t=TIERS[0];for(const x of TIERS)if(sc>=x[0])t=x;return t};
+const chip=sc=>{if(sc==null)return NEED;const t=tier(sc);return `<span class="chip ${t[2]}">${sc} · ${t[1]}</span>`};
+const pCol=id=>{const i=S.proj.findIndex(p=>p.id===id);return PAL[(i<0?0:i)%PAL.length]};
+const pById=id=>S.proj.find(p=>p.id===id);const dById=id=>S.des.find(d=>d.id===id);
+const inWeek=(e,w)=>e.date>=w&&e.date<=addD(w,6);
+const sortName=a=>a.slice().sort((x,y)=>(num(x.order)||999)-(num(y.order)||999)||String(x.name).localeCompare(String(y.name)));
+const subDay=(did,dt)=>{const x=S.sub[did+'_'+dt];return x?num(x.hours):null};
+const subWeek=(did,w)=>{let t=0,n=0;for(let i=0;i<7;i++){const v=subDay(did,addD(w,i));if(v!=null){t+=v;n++}}return n?t:null};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function msg(el,t,cls){const m=$(el);m.textContent=t;m.className='msg '+(cls||'')}
+
+/* ---------- header ---------- */
+function renderKpis(){
+  const es=S.ent.filter(e=>inWeek(e,wk));const logged=es.reduce((a,e)=>a+num(e.hours),0);
+  const subs=Object.values(S.sub).filter(s=>s.date&&s.date>=wk&&s.date<=addD(wk,6));const submitted=subs.reduce((a,s)=>a+num(s.hours),0);
+  const act=S.proj.filter(p=>p.status!=='Complete');const scd=act.filter(hasC);const avg=scd.length?Math.round(scd.reduce((a,p)=>a+score(p),0)/scd.length):null;
+  const subIds=new Set(subs.map(s=>s.designerId+'_'+s.date));const lSub=es.filter(e=>subIds.has(e.designerId+'_'+e.date)).reduce((a,e)=>a+num(e.hours),0);
+  const gap=submitted-lSub;const pct=submitted?Math.round(100*lSub/submitted):0;
+  $('#kpis').innerHTML=[
+   [fmt(logged)+' h','Logged to projects',`${new Set(es.map(e=>e.designerId)).size} designers`],
+   [fmt(submitted)+' h','Submitted on timesheets',`${subs.length} designer-days entered`],
+   [submitted?pct+'%':'–','Of submitted hours allocated',submitted?(Math.abs(gap)<.5?'<em style="color:var(--ok)">Matched</em>':`<em style="color:var(--warn)">${gap>0?fmt(gap)+' h unallocated':fmt(-gap)+' h over'}</em>`):'No timesheets yet'],
+   [String(act.length),'Active projects',avg==null?'Pod counts needed':`avg difficulty ${avg}`+(scd.length<act.length?` · ${act.length-scd.length} need counts`:'')]
+  ].map(k=>`<div class="kpi"><b>${esc(k[0])}</b><small>${esc(k[1])}</small><div class="sub">${k[2]}</div></div>`).join('');
+  $('#wkLbl').textContent=wkLabel(wk)}
+
+/* ---------- log tab ---------- */
+function fillSelects(){
+  const dsel=$('#fDes'),psel=$('#fProj');const dv=dsel.value||ls('np.des')||'',pv=psel.value||'';
+  dsel.innerHTML='<option value="">Choose your name</option>'+sortName(S.des).map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
+  psel.innerHTML='<option value="">Choose a project</option>'+S.proj.filter(p=>p.status!=='Complete').map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.code?' · '+esc(p.code):''}</option>`).join('');
+  if(S.des.some(d=>d.id===dv))dsel.value=dv;if(S.proj.some(p=>p.id===pv))psel.value=pv;projInfo()}
+function projInfo(){const p=pById($('#fProj').value);$('#fProjInfo').innerHTML=p&&!hasC(p)?NEED:p?`${chip(score(p))} &nbsp;${esc(p.pods)} pods · ${esc(p.podTypes)} types · ${esc(p.variants)} variants · ${esc(p.wallTypes)} wall types`:''}
+function renderWeek(){
+  const did=$('#fDes').value;const d=dById(did);
+  $('#wTitle').textContent=d?d.name.split(' ')[0]+"'s week":'Team week';
+  const es=S.ent.filter(e=>inWeek(e,wk)&&(!did||e.designerId===did)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:num(a.createdAt)-num(b.createdAt));
+  const logged=es.reduce((a,e)=>a+num(e.hours),0);
+  const subH=did?subWeek(did,wk):(()=>{const v=Object.values(S.sub).filter(s=>s.date&&s.date>=wk&&s.date<=addD(wk,6));return v.length?v.reduce((a,s)=>a+num(s.hours),0):null})();
+  const target=subH||(d?num(d.target)||40:0);
+  $('#wSum').textContent=`${fmt(logged)} h logged`+(subH!=null?` of ${fmt(subH)} h submitted`:' · no timesheet yet');
+  const pct=target?Math.min(100,100*logged/target):0;const over=subH!=null&&logged>subH+.5;
+  $('#wMeter').innerHTML=`<i style="width:${pct}%;background:${over?'var(--warn)':'var(--lime)'}"></i>`;
+  $('#wMeterLbl').textContent=subH==null?(d?`Target ${fmt(target)} h. Enter submitted hours to compare.`:''):(Math.abs(subH-logged)<.5?'Matched with timesheet.':subH>logged?`${fmt(subH-logged)} h on the timesheet not yet allocated to a project.`:`${fmt(logged-subH)} h more logged than submitted.`);
+  const fd=$('#fDate').value||today();$('#fSubH').textContent='Hours on timesheet for '+pd(fd).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'});
+  if(did&&document.activeElement!==$('#fSub')){const v=subDay(did,fd);$('#fSub').value=v==null?'':v}
+  // chart
+  const days=[...Array(7)].map((_,i)=>addD(wk,i));const show=days.filter((x,i)=>i<5||es.some(e=>e.date===x));
+  const pids=[...new Set(es.map(e=>e.projectId))];
+  const fig=$('#weekFig');
+  const draw=()=>{const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+    const L=34,R=8,T=28,B=28,cw=(W-L-R)/show.length;
+    const tot=show.map(x=>es.filter(e=>e.date===x).reduce((a,e)=>a+num(e.hours),0));
+    const mx=Math.max(8,Math.ceil(Math.max(...tot,...show.map(x=>did?subDay(did,x)||0:0),0)/2)*2);const y=v=>T+(H-T-B)*(1-v/mx);
+    let g='';const step=mx>16?mx/4:2;for(let v=0;v<=mx;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+    if(did){const t=(num(d&&d.target)||40)/5;if(t<=mx)g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--blue)" stroke-dasharray="4 4"/><text x="${W-R}" y="${y(t)-6}" text-anchor="end" style="fill:var(--blue)">${fmt(t)} h/day target</text>`}
+    show.forEach((x,i)=>{const bw=Math.min(56,cw*.62),bx=L+i*cw+(cw-bw)/2;let acc=0;
+      pids.forEach(pid=>{const h=es.filter(e=>e.date===x&&e.projectId===pid).reduce((a,e)=>a+num(e.hours),0);if(!h)return;
+        g+=`<rect x="${bx}" y="${y(acc+h)}" width="${bw}" height="${Math.max(1,y(acc)-y(acc+h)-1.5)}" rx="4" fill="${pCol(pid)}"><title>${esc((pById(pid)||{}).name||'Project')}: ${fmt(h)} h</title></rect>`;acc+=h});
+      const sd=did?subDay(did,x):null;if(sd!=null&&sd<=mx){g+=`<line x1="${bx-6}" x2="${bx+bw+6}" y1="${y(sd)}" y2="${y(sd)}" stroke="var(--blue)" stroke-width="3" stroke-linecap="round"><title>Timesheet: ${fmt(sd)} h</title></line>`}
+      if(tot[i])g+=`<text x="${bx+bw/2}" y="${y(Math.max(tot[i],sd||0))-8}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${fmt(tot[i])}</text>`;
+      const lab=pd(x).toLocaleDateString(undefined,{weekday:W<420?'narrow':'short',timeZone:'UTC'});
+      g+=`<text x="${bx+bw/2}" y="${H-8}" text-anchor="middle" ${x===today()?'style="fill:var(--ink);font-weight:700"':''}>${lab}</text>`});
+    if(!es.length)g+=`<text x="${(W+L)/2}" y="${H/2}" text-anchor="middle">No hours logged this week yet</text>`;
+    fig.innerHTML=`<svg role="img" aria-label="Hours per day by project">${g}</svg>`};
+  fig._draw=draw;draw();
+  $('#weekLeg').innerHTML=(did?'<span><i style="background:var(--blue);height:3px;vertical-align:3px"></i>Timesheet hours</span>':'')+pids.map(pid=>`<span><i style="background:${pCol(pid)}"></i>${esc((pById(pid)||{}).name||'Removed project')} ${fmt(es.filter(e=>e.projectId===pid).reduce((a,e)=>a+num(e.hours),0))} h</span>`).join('');
+  $('#weekList').innerHTML=es.length?es.slice().reverse().map(e=>{const p=pById(e.projectId);const dn=dById(e.designerId);
+    return `<div class="ent"><span class="dot" style="background:${pCol(e.projectId)}"></span><div><div class="pname">${esc(p?p.name:'Removed project')}</div><div class="sub">${esc(e.task||'')}${did?'':' · '+esc(dn?dn.name:'')}${e.note?' · '+esc(e.note):''}</div></div><span class="sub when">${pd(e.date).toLocaleDateString(undefined,{weekday:'short',day:'numeric',timeZone:'UTC'})}</span><span style="display:flex;align-items:center;gap:4px"><b>${fmt(num(e.hours))} h</b>${S.canWrite&&(S.mgr||e.uid===S.me)?`<button type="button" class="x" data-del="${esc(e.uid)}|${esc(e.id)}" aria-label="Delete entry">×</button>`:''}</span></div>`}).join(''):'<div class="empty">Nothing logged for this week.</div>'}
+
+/* ---------- projects tab ---------- */
+function projStats(){return S.proj.map(p=>{const es=S.ent.filter(e=>e.projectId===p.id);const h=es.reduce((a,e)=>a+num(e.hours),0);const sc=score(p);return{p,h,sc,wk:es.filter(e=>inWeek(e,wk)).reduce((a,e)=>a+num(e.hours),0),ds:new Set(es.map(e=>e.designerId)).size}}).sort((a,b)=>(b.sc??-1)-(a.sc??-1)||b.h-a.h)}
+function renderProj(){
+  const st=projStats();
+  $('#projTbl').innerHTML=`<thead><tr><th>Project</th><th>Difficulty</th><th class="n hide-sm">Pods</th><th class="n hide-sm">Types</th><th class="n hide-sm">Variants</th><th class="n hide-sm">Walls</th><th class="n">This week</th><th class="n">Total h</th><th class="hide-sm">Budget used</th><th class="n">h / point</th></tr></thead><tbody>`+
+  (st.length?st.map(({p,h,sc,wk:w,ds})=>{const t=sc==null?null:tier(sc);const bu=num(p.budget)?Math.round(100*h/num(p.budget)):null;
+   return `<tr><td><div class="pname"><span class="chip" style="padding:0;width:10px;height:10px;border-radius:3px;background:${pCol(p.id)}"></span> ${esc(p.name)}</div><div class="sub">${esc([p.code,p.client,p.status].filter(Boolean).join(' · '))} · ${ds} designer${ds===1?'':'s'}</div></td>
+   <td>${sc==null?NEED:`<div class="score"><b>${sc}</b><div><span class="chip ${t[2]}">${t[1]}</span></div></div>`}</td>
+   <td class="n hide-sm">${esc(p.pods)}</td><td class="n hide-sm">${esc(p.podTypes)}</td><td class="n hide-sm">${esc(p.variants)}</td><td class="n hide-sm">${esc(p.wallTypes)}</td>
+   <td class="n">${fmt(w)}</td><td class="n"><b>${fmt(h)}</b></td>
+   <td class="hide-sm" style="min-width:120px">${bu==null?'<span class="sub">No budget</span>':`<div class="meter"><i style="width:${Math.min(100,bu)}%;background:${bu>100?'var(--warn)':bu>85?'#d4a72c':'var(--blue)'}"></i></div><div class="sub">${bu}% of ${esc(p.budget)} h</div>`}</td>
+   <td class="n">${sc?fmt(h/sc):'–'}</td></tr>`}).join(''):`<tr><td colspan="10"><div class="empty">No projects yet. Add them under Team and projects.</div></td></tr>`)+'</tbody>';
+  const fig=$('#scFig');
+  const draw=()=>{const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+    const L=46,R=16,T=16,B=40;const mxH=Math.max(10,...st.map(s=>s.h))*1.15;const x=v=>L+(W-L-R)*v/100,y=v=>T+(H-T-B)*(1-v/mxH);
+    let g='';[0,25,50,75,100].forEach(v=>g+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H-B}" stroke="var(--line)"/><text x="${x(v)}" y="${H-B+18}" text-anchor="middle">${v}</text>`);
+    const ys=niceTicks(mxH);ys.forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`);
+    TIERS.forEach((t,i)=>{const a=x(t[0]),b=x(i<3?TIERS[i+1][0]:100);g=`<rect x="${a}" y="${T}" width="${b-a}" height="${H-T-B}" fill="${['#8cc63f','#2d68ad','#d4a72c','#c2410c'][i]}" opacity=".06"/>`+g});
+    g+=`<text x="${(W+L)/2}" y="${H-4}" text-anchor="middle">Difficulty score</text><text x="12" y="${T+4}" transform="rotate(-90 12 ${T+4})" text-anchor="end">Hours logged</text>`;
+    const mp=Math.max(1,...st.map(s=>num(s.p.pods)));
+    st.filter(s=>s.sc!=null).forEach(s=>{const r=6+14*Math.sqrt(num(s.p.pods)/mp);const cx=x(s.sc),cy=y(s.h);
+      g+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${pCol(s.p.id)}" fill-opacity=".85" stroke="var(--sf)" stroke-width="2"><title>${esc(s.p.name)}: score ${s.sc}, ${fmt(s.h)} h, ${esc(s.p.pods)} pods</title></circle>`;
+      const nm=String(s.p.name);const lab=W<520?nm.split(' ')[0]:nm;const right=cx<W-150;
+      g+=`<text x="${right?cx+r+5:cx-r-5}" y="${cy+4}" text-anchor="${right?'start':'end'}" style="fill:var(--ink)">${esc(lab)}</text>`});
+    fig.innerHTML=`<svg role="img" aria-label="Projects by difficulty and hours">${g}</svg>`};
+  fig._draw=draw;draw();
+  const top=st.filter(s=>s.h>0&&s.sc).sort((a,b)=>b.h/Math.max(1,b.sc)-a.h/Math.max(1,a.sc))[0];
+  $('#scTitle').textContent=top&&st.length>1?`${top.p.name} is taking the most hours per difficulty point`:'Hours against difficulty'}
+function niceTicks(m){const st=[5,10,20,25,50,100,200,250,500,1000].find(s=>m/s<=5)||Math.ceil(m/5);const a=[];for(let v=0;v<=m;v+=st)a.push(v);return a}
+
+/* ---------- compare tab ---------- */
+let selDay=null;
+const stCls=(l,sd)=>sd==null?(l?'none':'empty0'):Math.abs(sd-l)<.5?'ok':'gap';
+function renderCmp(){
+  const days=[...Array(7)].map((_,i)=>addD(wk,i));
+  const ds=sortName(S.des);
+  const show=days.filter((x,i)=>i<5||ds.some(d=>subDay(d.id,x)!=null||S.ent.some(e=>e.date===x)));
+  if(!selDay||!show.includes(selDay))selDay=show.includes(today())?today():show[0];
+  const lg=(did,x)=>S.ent.filter(e=>e.designerId===did&&e.date===x).reduce((a,e)=>a+num(e.hours),0);
+  let gaps=0,missing=0;const past=show.filter(x=>x<=today());
+  ds.forEach(d=>past.forEach(x=>{const l=lg(d.id,x),sd=subDay(d.id,x);if(sd==null){if(x<today())missing++}else if(Math.abs(sd-l)>=.5)gaps++}));
+  $('#cmpTitle').textContent=!ds.length?'Daily check':gaps?`${gaps} day${gaps>1?'s':''} this week where logged hours don't match the timesheet`:missing?`${missing} past day${missing>1?'s':''} still without timesheet hours`:'Every day so far matches the timesheet';
+  const dl=x=>pd(x).toLocaleDateString(undefined,{weekday:'short',day:'numeric',timeZone:'UTC'});
+  $('#gridTbl').innerHTML=`<thead><tr><th>Designer</th>${show.map(x=>`<th><button type="button" class="btn sec sm daybtn" data-day="${x}" aria-pressed="${x===selDay}">${dl(x)}</button></th>`).join('')}<th>Week</th></tr></thead><tbody>`+
+   (ds.length?ds.map(d=>{let tl=0,ts=null;const cells=show.map(x=>{const l=lg(d.id,x),sd=subDay(d.id,x);tl+=l;if(sd!=null)ts=(ts||0)+sd;
+     return `<td><button type="button" class="cell ${stCls(l,sd)}${x===selDay?' sel':''}" data-day="${x}" title="${esc(d.name)}, ${dl(x)}">${l?fmt(l):'–'}<small>${sd==null?'no sheet':'of '+fmt(sd)}</small></button></td>`}).join('');
+     return `<tr><td><div class="pname">${esc(d.name)}</div><div class="sub">${esc(d.role||'Designer')}</div></td>${cells}<td><span class="cell ${stCls(tl,ts)}" style="cursor:default">${fmt(tl)}<small>${ts==null?'no sheet':'of '+fmt(ts)}</small></span></td></tr>`}).join(''):`<tr><td colspan="9"><div class="empty">Add designers under Team and projects.</div></td></tr>`)+'</tbody>';
+  $('#dayTitle').textContent=pd(selDay).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'});
+  $('#dayTbl').innerHTML=`<thead><tr><th>Designer</th><th class="n">Logged</th><th class="n">Timesheet</th><th class="n">Gap</th><th>Projects</th></tr></thead><tbody>`+
+   (ds.length?ds.map(d=>{const es=S.ent.filter(e=>e.designerId===d.id&&e.date===selDay);const l=es.reduce((a,e)=>a+num(e.hours),0);const sd=subDay(d.id,selDay);const gap=sd==null?null:sd-l;
+     const stc=sd==null?'<span class="chip" style="background:var(--sf2);color:var(--mut)">No timesheet</span>':Math.abs(gap)<.5?'<span class="chip t0">Matched</span>':gap>0?`<span class="chip t3">${fmt(gap)} h unallocated</span>`:`<span class="chip t2">${fmt(-gap)} h over</span>`;
+     const pids=[...new Set(es.map(e=>e.projectId))];
+     const proj=pids.length?pids.map(pid=>`<div style="display:flex;gap:6px;align-items:center"><span class="chip" style="padding:0;width:9px;height:9px;border-radius:2px;background:${pCol(pid)}"></span><span>${esc((pById(pid)||{}).name||'Removed project')}</span><b style="margin-left:auto;padding-left:8px">${fmt(es.filter(e=>e.projectId===pid).reduce((a,e)=>a+num(e.hours),0))} h</b></div>`).join(''):'<span class="sub">Nothing logged</span>';
+     return `<tr><td><div class="pname">${esc(d.name)}</div>${stc}</td><td class="n"><b>${fmt(l)}</b></td>
+     <td class="n">${S.canWrite?`<input class="sub-in" type="number" min="0" max="24" step="0.25" data-sub="${esc(d.id)}|${selDay}" value="${sd==null?'':esc(sd)}" placeholder="–" aria-label="Timesheet hours for ${esc(d.name)}">`:(sd==null?'–':fmt(sd))}</td>
+     <td class="n">${gap==null?'–':(gap>0?'+':'')+fmt(gap)}</td><td style="min-width:200px">${proj}</td></tr>`}).join(''):'')+'</tbody>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b&&tab==='cmp'){selDay=b.dataset.day;renderCmp()}});
+
+/* ---------- formula tab ---------- */
+function renderFx(){
+  const f=fxOf();const W=Object.values(f.w).reduce((a,b)=>a+num(b),0)||1;
+  $('#fx').innerHTML=`Score = 100 × Σ (weight × factor) ÷ Σ weights<br>`+FACT.map(([k,l])=>`<code>${Math.round(100*num(f.w[k])/W)}%</code> ${esc(l)}`).join(' + ')+
+  `<div class="sub" style="margin-top:6px">Each factor runs 0 to 1. Pods use log(1+pods) ÷ log(1+${f.cap.pods}); types, variants and walls are value ÷ cap (capped at 1); MEP is (rating − 1) ÷ 4.</div>`;
+  if(!$('#sliders').childElementCount||$('#sliders')._v!==JSON.stringify(f)){
+    $('#sliders').innerHTML='<h3>Weights</h3>'+FACT.map(([k,l,_,h])=>`<div class="sl"><label for="w_${k}" title="${esc(h)}">${esc(l)}</label><output id="o_w_${k}">${num(f.w[k])}</output><input type="range" id="w_${k}" data-k="w.${k}" min="0" max="50" step="1" value="${num(f.w[k])}"></div>`).join('')+
+    '<h3>Caps (value that scores the full factor)</h3>'+[['pods','Pods',50,1000,10],['podTypes','Pod types',2,40,1],['variants','Variants',2,60,1],['wallTypes','Wall types',2,40,1]].map(([k,l,a,b,s])=>`<div class="sl"><label for="c_${k}">${l}</label><output id="o_c_${k}">${num(f.cap[k])}</output><input type="range" id="c_${k}" data-k="cap.${k}" min="${a}" max="${b}" step="${s}" value="${num(f.cap[k])}"></div>`).join('');
+    $('#sliders')._v=JSON.stringify(f)}
+  $('#tiers').innerHTML=TIERS.map((t,i)=>`<div class="${t[2]}"><b>${t[1]}</b>${t[0]}${i<3?'–'+(TIERS[i+1][0]-1):'+'}</div>`).join('');
+  const st=S.proj.filter(hasC).map(p=>({p,sc:score(p),base:score(p,S.fx)})).sort((a,b)=>b.sc-a.sc);const miss=S.proj.length-st.length;
+  $('#fxTbl').innerHTML=`<thead><tr><th>Project</th><th class="n">Score</th><th class="n hide-sm">Saved</th><th>Tier</th></tr></thead><tbody>`+(st.length?st.map(s=>`<tr><td class="pname">${esc(s.p.name)}<div class="sub">${esc(s.p.pods)} pods · ${esc(s.p.podTypes)} types · ${esc(s.p.variants)} var · ${esc(s.p.wallTypes)} walls · MEP ${esc(s.p.mep)}</div></td><td class="n"><div class="score" style="min-width:110px"><div class="meter"><i style="width:${s.sc}%;background:var(--lime)"></i></div><b>${s.sc}</b></div></td><td class="n hide-sm">${s.base}${s.sc!==s.base?` <span class="sub">(${s.sc>s.base?'+':''}${s.sc-s.base})</span>`:''}</td><td>${chip(s.sc).replace(/\d+ · /,'')}</td></tr>`).join(''):'<tr><td colspan="4"><div class="empty">No projects with pod counts yet.</div></td></tr>')+'</tbody>'+(miss?`<caption style="caption-side:bottom;text-align:left;padding-top:10px" class="sub">${miss} project${miss>1?'s':''} left out until pod counts are entered.</caption>`:'')}
+
+/* ---------- setup tab ---------- */
+let editD=null,editP=null,pendingDel=null;
+function renderMgr(){$('#mgrList').innerHTML=S.mgrs.length?S.mgrs.map((n,i)=>`<span class="chip t1" style="font-size:14px;padding:6px 6px 6px 12px">${esc(n)}${S.canWrite?`<button type="button" class="x" style="width:26px;height:26px;font-size:16px" data-mdel="${i}" aria-label="Remove ${esc(n)}">×</button>`:''}</span>`).join(''):'<span class="sub">No managers listed yet.</span>'}
+async function saveMgrs(list){try{await db.doc('config/managers').set({names:list,updatedAt:Date.now()});msg('#mMsg','Saved.','ok')}catch(err){msg('#mMsg',wErr(err),'err')}}
+$('#mgrForm').addEventListener('submit',e=>{e.preventDefault();if(!db)return;const n=$('#mName').value.trim();if(!n)return;if(S.mgrs.some(x=>x.toLowerCase()===n.toLowerCase()))return msg('#mMsg','Already listed.','err');$('#mName').value='';saveMgrs([...S.mgrs,n])});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(b&&db){const i=+b.dataset.mdel;saveMgrs(S.mgrs.filter((_,k)=>k!==i))}});
+function renderSetup(){renderMgr();
+  
+  $('#desList').innerHTML=S.des.length?sortName(S.des).map(d=>`<div class="ent"><span class="dot" style="background:var(--blue)"></span><div><div class="pname">${esc(d.name)}</div><div class="sub">${esc(d.role||'Designer')} · ${esc(d.target||40)} h/week</div><div class="sub" data-acc="${esc(d.id)}"></div></div><span></span><span>${rowCtl('d',d.id)}</span></div>`).join(''):'<div class="empty">No designers yet.</div>';
+  $('#prList').innerHTML=S.proj.length?S.proj.map(p=>`<div class="ent"><span class="dot" style="background:${pCol(p.id)}"></span><div><div class="pname">${esc(p.name)}</div><div class="sub">${esc([p.code,p.status].filter(Boolean).join(' · '))} · ${hasC(p)?'score '+score(p):'counts needed'}</div></div><span></span><span>${rowCtl('p',p.id)}</span></div>`).join(''):'<div class="empty">No projects yet.</div>'}
+async function fillAcc(){if(!S.user||!S.mgr)return;const by={};for(const u in S.docs){const d=S.docs[u].designerId;if(d)(by[d]=by[d]||[]).push(u)}
+  const ids=[].concat(...Object.values(by));let ps={};try{if(ids.length)ps=await S.user.profiles(ids)}catch(e){}
+  document.querySelectorAll('[data-acc]').forEach(el=>{const us=by[el.dataset.acc]||[];el.textContent=us.length?'Signed in as '+us.map(u=>(ps[u]&&ps[u].name)||'a team member').join(', ')+(us.length>1?' (more than one account)':''):'Not signed in yet'})}
+function rowCtl(t,id){if(!S.canWrite)return'';if(pendingDel===t+id)return`<span class="confirm"><button type="button" class="btn sm" style="background:var(--warn);color:#fff" data-cdel="${t}:${esc(id)}">Delete</button><button type="button" class="btn sec sm" data-cancel="1">Keep</button></span>`;
+  return `<button type="button" class="btn sec sm" data-edit="${t}:${esc(id)}">Edit</button> <button type="button" class="x" data-askdel="${t}:${esc(id)}" aria-label="Delete">×</button>`}
+
+function gate(){document.querySelectorAll('#tabs button').forEach(b=>{if(b.dataset.t!=='log')b.hidden=!S.mgr});
+  if(!S.mgr&&tab!=='log'){tab='log';document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='log'));document.querySelectorAll('main section').forEach(s=>s.hidden=s.dataset.p!=='log')}
+  $('#role').textContent=S.mgr?'Manager view: everyone\'s hours':'Your hours are visible only to you and your managers';$('#role').className='chip '+(S.mgr?'t1':'t0')}
+function render(){gate();renderKpis();fillSelects();renderWeek();if(tab==='proj')renderProj();if(tab==='cmp')renderCmp();if(tab==='form')renderFx();if(tab==='setup'){renderSetup();fillAcc()}
+  document.querySelectorAll('form button, form input, form select, form textarea').forEach(el=>{if(el.closest('#logForm')&&['fDes','fProj'].includes(el.id))return;el.disabled=!S.canWrite||!db});
+  const m=myDoc();if(!S.mgr&&m&&m.designerId&&dById(m.designerId)){$('#fDes').value=m.designerId;$('#fDes').disabled=true}else $('#fDes').disabled=false}
+
+/* ---------- events ---------- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('main section').forEach(s=>s.hidden=s.dataset.p!==tab);ls('np.tab',tab);render()});
+$('#wkPrev').onclick=()=>{wk=addD(wk,-7);render()};$('#wkNext').onclick=()=>{wk=addD(wk,7);render()};
+$('#fDes').onchange=()=>{ls('np.des',$('#fDes').value);renderWeek()};$('#fProj').onchange=projInfo;
+$('#quick').onclick=e=>{const b=e.target.closest('button');if(b)$('#fHrs').value=b.textContent};
+$('#fDate').value=today();
+$('#logForm').addEventListener('submit',async e=>{e.preventDefault();if(!db)return;
+  const r={designerId:$('#fDes').value,projectId:$('#fProj').value,date:$('#fDate').value,hours:num($('#fHrs').value),task:$('#fTask').value,note:$('#fNote').value.trim(),createdAt:Date.now()};
+  if(!r.designerId||!r.projectId)return msg('#fMsg','Pick your name and a project.','err');
+  if(!(r.hours>0&&r.hours<=24))return msg('#fMsg','Hours must be between 0.25 and 24.','err');
+  const dayTot=S.ent.filter(x=>x.designerId===r.designerId&&x.date===r.date).reduce((a,x)=>a+num(x.hours),0);
+  if(dayTot+r.hours>24)return msg('#fMsg','That would put more than 24 h on one day.','err');
+  $('#fSave').disabled=true;
+  const chk=claimCheck(r.designerId);if(chk)return msg('#fMsg',chk,'err');
+  const iid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);const tgt=S.me;
+  try{await mutateDoc(tgt,b=>{b.items[iid]=r;if(!S.mgr&&!b.designerId)b.designerId=r.designerId});msg('#fMsg',`Logged ${fmt(r.hours)} h on ${(pById(r.projectId)||{}).name}.`,'ok');$('#fHrs').value='';$('#fNote').value='';if(monday(r.date)!==wk){wk=monday(r.date);render()}}
+  catch(err){msg('#fMsg',wErr(err),'err')}finally{$('#fSave').disabled=false}});
+function wErr(err){return err&&err.code==='noid'?'Sign in to Claude to save hours.':err&&err.code==='invalid_argument'?'You don\'t have permission to save this.':err&&err.code==='quota_exceeded'?'Storage is full. Remove old entries first.':'Could not save right now. Try again in a moment.'}
+const q={};
+function mutateDoc(uid,fn){if(!uid)return Promise.reject({code:'noid'});const run=async()=>{const cur=S.docs[uid];const b=cur?JSON.parse(JSON.stringify(cur)):{uid,designerId:null,items:{},days:{}};b.items=b.items||{};b.days=b.days||{};fn(b);b.updatedAt=Date.now();await db.collection('entries').doc(uid).set(b);S.docs[uid]=b;derive();render()};
+  const p=(q[uid]||Promise.resolve()).catch(()=>{}).then(run);q[uid]=p;return p}
+function derive(){S.ent=[];S.sub={};for(const uid in S.docs){const d=S.docs[uid]||{};const it=d.items||{};for(const id in it){const x=it[id];if(x&&typeof x==='object')S.ent.push(Object.assign({},x,{id,uid,designerId:x.designerId||d.designerId}))}
+  const dy=d.days||{};for(const k in dy){const c=k.lastIndexOf('_');if(c<0)continue;S.sub[k]={hours:num(dy[k]),designerId:k.slice(0,c),date:k.slice(c+1),uid}}}}
+const myDoc=()=>S.me?S.docs[S.me]:null;
+function claimCheck(did){if(S.mgr)return null;const m=myDoc();if(m&&m.designerId&&m.designerId!==did){const d=dById(m.designerId);return `Your account is linked to ${d?d.name:'another designer'}. Ask a manager if that's wrong.`}return null}
+async function saveSub(did,dt,v,el){if(!db||!did||!dt)return;const chk=claimCheck(did);if(chk)return msg(el,chk,'err');
+  const own=S.mgr?Object.keys(S.docs).find(u=>u!==S.me&&S.docs[u].designerId===did):null;const tgt=own||S.me;const key=did+'_'+dt;
+  try{const h=v===''||v==null?null:num(v);if(h!=null&&(h<0||h>24))throw{code:'range'};
+    for(const u of Object.keys(S.docs))if(u!==tgt&&S.docs[u].days&&key in S.docs[u].days&&(S.mgr||u===S.me))await mutateDoc(u,b=>{delete b.days[key]});
+    await mutateDoc(tgt,b=>{if(h==null)delete b.days[key];else b.days[key]=h;if(!S.mgr&&!b.designerId)b.designerId=did});msg(el,'Saved.','ok')}
+  catch(err){msg(el,err.code==='range'?'Enter 0 to 24 hours.':wErr(err),'err')}}
+$('#fSubSave').onclick=()=>{const did=$('#fDes').value;if(!did)return msg('#fSubMsg','Pick your name first.','err');saveSub(did,$('#fDate').value,$('#fSub').value,'#fSubMsg')};
+$('#fDate').addEventListener('change',()=>{const v=$('#fDate').value;if(v&&monday(v)!==wk){wk=monday(v);render()}else renderWeek()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.sub!==undefined){const [did,dt]=t.dataset.sub.split('|');saveSub(did,dt,t.value,'#dayMsg')}});
+document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t||!db)return;
+  if(t.dataset.del){const [u,id]=t.dataset.del.split('|');t.disabled=true;try{await mutateDoc(u,b=>{delete b.items[id]})}catch(err){t.disabled=false;msg('#fMsg',wErr(err),'err')}}
+  if(t.dataset.askdel){pendingDel=t.dataset.askdel.replace(':','');renderSetup()}
+  if(t.dataset.cancel){pendingDel=null;renderSetup()}
+  if(t.dataset.cdel){const [k,id]=t.dataset.cdel.split(/:(.*)/);pendingDel=null;try{await db.collection(k==='d'?'designers':'projects').doc(id).delete()}catch(err){msg(k==='d'?'#dMsg':'#pMsg',wErr(err),'err')}}
+  if(t.dataset.edit){const [k,id]=t.dataset.edit.split(/:(.*)/);if(k==='d'){const d=dById(id);editD=id;$('#dName').value=d.name||'';$('#dRole').value=d.role||'';$('#dTarget').value=d.target||40;$('#dSave').textContent='Save changes';$('#dCancel').hidden=false;$('#dName').focus()}
+    else{const p=pById(id);editP=id;[['pName','name'],['pCode','code'],['pClient','client'],['pStatus','status'],['pPods','pods'],['pTypes','podTypes'],['pVar','variants'],['pWalls','wallTypes'],['pMep','mep'],['pBudget','budget']].forEach(([i,f])=>$('#'+i).value=p[f]??'');$('#pSave').textContent='Save changes';$('#pCancel').hidden=false;$('#pName').focus()}}});
+const resetD=()=>{editD=null;$('#desForm').reset();$('#dSave').textContent='Add designer';$('#dCancel').hidden=true};
+const resetP=()=>{editP=null;$('#prForm').reset();$('#pSave').textContent='Add project';$('#pCancel').hidden=true};
+$('#dCancel').onclick=resetD;$('#pCancel').onclick=resetP;
+$('#desForm').addEventListener('submit',async e=>{e.preventDefault();if(!db)return;const name=$('#dName').value.trim();if(!name)return;
+  const d={name,role:$('#dRole').value.trim(),target:num($('#dTarget').value)||40};
+  try{if(editD){await db.collection('designers').doc(editD).update(d)}else{d.order=Math.max(0,...S.des.map(x=>num(x.order)))+1;await db.collection('designers').add(d)}msg('#dMsg',`Saved ${name}.`,'ok');resetD()}catch(err){msg('#dMsg',wErr(err),'err')}});
+$('#prForm').addEventListener('submit',async e=>{e.preventDefault();if(!db)return;const name=$('#pName').value.trim();if(!name)return;
+  const p={name,code:$('#pCode').value.trim(),client:$('#pClient').value.trim(),status:$('#pStatus').value,pods:nv($('#pPods').value),podTypes:nv($('#pTypes').value),variants:nv($('#pVar').value),wallTypes:nv($('#pWalls').value),mep:Math.min(5,Math.max(1,num($('#pMep').value)||3)),budget:num($('#pBudget').value)};
+  try{if(editP){await db.collection('projects').doc(editP).update(p)}else{await db.collection('projects').add(p)}msg('#pMsg',`Saved ${name}. `+(hasC(p)?`Difficulty ${score(p)}.`:'Add all four counts to get a difficulty score.'),'ok');resetP()}catch(err){msg('#pMsg',wErr(err),'err')}});
+$('#sliders').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const [a,b]=k.split('.');S.draft=S.draft||JSON.parse(JSON.stringify(S.fx));S.draft[a][b]=num(e.target.value);$('#o_'+a[0]+'_'+b).textContent=e.target.value;$('#sliders')._v=JSON.stringify(S.draft);renderFx();renderKpis()});
+$('#fxSave').onclick=async()=>{if(!db)return;const f=S.draft||S.fx;try{await db.doc('config/formula').set({w:f.w,cap:f.cap,updatedAt:Date.now()});S.draft=null;msg('#fxMsg','Saved. Everyone now sees these scores.','ok')}catch(err){msg('#fxMsg',wErr(err),'err')}};
+$('#fxReset').onclick=()=>{S.draft=JSON.parse(JSON.stringify(DEF));$('#sliders')._v='';renderFx();renderKpis();msg('#fxMsg','Default loaded. Save to apply it for everyone.','')};
+const ro=new ResizeObserver(()=>{['#weekFig','#scFig'].forEach(s=>{const f=$(s);if(f._draw&&f.offsetParent)f._draw()})});ro.observe(document.body);
+try{const t=ls('np.tab');if(t&&t!=='log'){const b=document.querySelector(`#tabs button[data-t="${t}"]`);if(b)b.click()}}catch(e){}
+render();
+
+/* ---------- data ---------- */
+(async()=>{
+  const st=$('#status');st.hidden=false;st.textContent='Loading shared data…';
+  db=window.claude&&window.claude.use?await window.claude.use('db'):null;
+  if(!db){st.textContent='Shared data is not available in this view. Open the tracker in Claude while signed in to log hours.';S.canWrite=false;render();return}
+  try{const u=await window.claude.use('user');S.user=u;if(u){S.me=await u.id();S.mgr=!!(await u.canEdit())}}catch(e){}
+  if(!S.me)S.canWrite=false;render();
+  const timer=setTimeout(()=>{st.hidden=false;st.textContent='Still reaching the shared data. What you see may be out of date.'},10000);
+  let got=0;const done=()=>{if(++got>=4){clearTimeout(timer);st.hidden=true;S.loaded=true}};
+  const fail=()=>{clearTimeout(timer);st.hidden=false;st.textContent='Lost the connection to the shared data. Reload the page to reconnect.'};
+  const map=s=>s.docs.map(d=>Object.assign({id:d.id},d.data()));
+  let seen={};const once=(k,snap)=>{if(!snap.metadata.fromCache&&!seen[k]){seen[k]=1;done()}};
+  db.collection('designers').onSnapshot(s=>{S.des=map(s);once('d',s);render()},fail);
+  db.collection('projects').onSnapshot(s=>{S.proj=map(s).sort((a,b)=>String(a.name).localeCompare(String(b.name)));once('p',s);render()},fail);
+  db.collection('entries').onSnapshot(s=>{S.docs={};s.docs.forEach(d=>{S.docs[d.id]=d.data()});derive();once('e',s);once('s',s);render()},fail);
+  db.doc('config/managers').onSnapshot(s=>{const d=s.exists?s.data():null;S.mgrs=d&&Array.isArray(d.names)?d.names.map(String):[];if(tab==='setup')renderMgr()},()=>{});
+  db.doc('config/formula').onSnapshot(s=>{const d=s.exists?s.data():null;S.fx=d&&d.w&&d.cap?{w:Object.assign({},DEF.w,d.w),cap:Object.assign({},DEF.cap,d.cap)}:JSON.parse(JSON.stringify(DEF));if(!S.draft)$('#sliders')._v='';render()},()=>{});
+})();
+}
+</script>
