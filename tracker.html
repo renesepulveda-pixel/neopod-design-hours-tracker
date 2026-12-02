@@ -129,7 +129,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <button role="tab" data-t="proj">Projects</button>
     <button role="tab" data-t="cmp">Daily check</button>
     <button role="tab" data-t="form">Difficulty formula</button>
-    <button role="tab" data-t="setup">Team and projects</button>
+    <button role="tab" data-t="setup">Manager</button>
   </nav></div>
 </header>
 
@@ -211,6 +211,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   </section>
 
   <section data-p="setup" hidden>
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h2 id="ovTitle">Team overview</h2><span class="sub">Managers only. Use the week arrows at the top to change weeks.</span></div>
+      <div class="scroll"><table id="ovTbl"></table></div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><h2 id="allTitle">Every entry this week</h2>
+      <select id="allDes" style="width:auto;min-width:200px" aria-label="Filter by designer"></select></div>
+      <div class="scroll"><table id="allTbl"></table></div>
+    </div>
     <div class="card" style="margin-bottom:20px">
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h2>Managers</h2><span class="sub">They see every designer's hours. Give each one Editor access in the Share menu.</span></div>
       <div id="mgrList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px"></div>
@@ -422,7 +431,24 @@ function renderMgr(){$('#mgrList').innerHTML=S.mgrs.length?S.mgrs.map((n,i)=>`<s
 async function saveMgrs(list){try{await db.doc('config/managers').set({names:list,updatedAt:Date.now()});msg('#mMsg','Saved.','ok')}catch(err){msg('#mMsg',wErr(err),'err')}}
 $('#mgrForm').addEventListener('submit',e=>{e.preventDefault();if(!db)return;const n=$('#mName').value.trim();if(!n)return;if(S.mgrs.some(x=>x.toLowerCase()===n.toLowerCase()))return msg('#mMsg','Already listed.','err');$('#mName').value='';saveMgrs([...S.mgrs,n])});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(b&&db){const i=+b.dataset.mdel;saveMgrs(S.mgrs.filter((_,k)=>k!==i))}});
-function renderSetup(){renderMgr();
+function renderOverview(){
+  const ds=sortName(S.des);const days=[...Array(7)].map((_,i)=>addD(wk,i));
+  const rows=ds.map(d=>{const es=S.ent.filter(e=>e.designerId===d.id&&inWeek(e,wk));const l=es.reduce((a,e)=>a+num(e.hours),0);const t=subWeek(d.id,wk);
+    const byP={};es.forEach(e=>byP[e.projectId]=(byP[e.projectId]||0)+num(e.hours));const top=Object.entries(byP).sort((a,b)=>b[1]-a[1]);
+    const dLogged=days.filter(x=>es.some(e=>e.date===x)).length;return{d,l,t,top,n:es.length,dLogged}});
+  const tl=rows.reduce((a,r)=>a+r.l,0),tt=rows.reduce((a,r)=>a+(r.t||0),0);
+  $('#ovTitle').textContent=`Team overview · ${fmt(tl)} h logged, ${fmt(tt)} h on timesheets`;
+  $('#ovTbl').innerHTML=`<thead><tr><th>Designer</th><th class="n">Logged</th><th class="n">Timesheet</th><th class="n">Gap</th><th class="n hide-sm">Days</th><th class="n hide-sm">Entries</th><th>Projects</th></tr></thead><tbody>`+
+   (rows.length?rows.map(r=>{const gap=r.t==null?null:r.t-r.l;return `<tr><td><div class="pname">${esc(r.d.name)}</div><div class="sub">${esc(r.d.role||'Designer')}</div></td><td class="n"><b>${fmt(r.l)}</b></td><td class="n">${r.t==null?'–':fmt(r.t)}</td>
+   <td class="n">${gap==null?'<span class="sub">no sheet</span>':Math.abs(gap)<.5?'<span class="chip t0">0</span>':`<span class="chip ${gap>0?'t3':'t2'}">${gap>0?'+':''}${fmt(gap)}</span>`}</td><td class="n hide-sm">${r.dLogged}</td><td class="n hide-sm">${r.n}</td>
+   <td style="min-width:220px">${r.top.length?`<div class="mini" style="margin:0 0 6px">${r.top.map(([pid,h])=>`<i style="width:${100*h/r.l}%;background:${pCol(pid)}"></i>`).join('')}</div><div class="sub">${r.top.slice(0,3).map(([pid,h])=>`${esc((pById(pid)||{}).name||'Removed project')} ${fmt(h)} h`).join(' · ')}${r.top.length>3?` · +${r.top.length-3} more`:''}</div>`:'<span class="sub">Nothing logged</span>'}</td></tr>`}).join(''):'<tr><td colspan="7"><div class="empty">No designers yet.</div></td></tr>')+'</tbody>';
+  const sel=$('#allDes');const cur=sel.value;sel.innerHTML='<option value="">All designers</option>'+ds.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');if(ds.some(d=>d.id===cur))sel.value=cur;
+  const es=S.ent.filter(e=>inWeek(e,wk)&&(!sel.value||e.designerId===sel.value)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(ds.findIndex(d=>d.id===a.designerId)-ds.findIndex(d=>d.id===b.designerId)));
+  $('#allTitle').textContent=`Every entry this week (${es.length})`;
+  $('#allTbl').innerHTML=`<thead><tr><th>Day</th><th>Designer</th><th>Project</th><th class="hide-sm">Task</th><th class="hide-sm">Note</th><th class="n">Hours</th><th></th></tr></thead><tbody>`+
+   (es.length?es.map(e=>{const d=dById(e.designerId),p=pById(e.projectId);return `<tr><td style="white-space:nowrap">${pd(e.date).toLocaleDateString(undefined,{weekday:'short',day:'numeric',timeZone:'UTC'})}</td><td>${esc(d?d.name:'Unknown')}</td><td><span class="chip" style="padding:0;width:9px;height:9px;border-radius:2px;background:${pCol(e.projectId)}"></span> ${esc(p?p.name:'Removed project')}</td><td class="hide-sm">${esc(e.task||'')}</td><td class="hide-sm sub">${esc(e.note||'')}</td><td class="n"><b>${fmt(num(e.hours))}</b></td><td>${S.canWrite?`<button type="button" class="x" data-del="${esc(e.uid)}|${esc(e.id)}" aria-label="Delete entry">×</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="7"><div class="empty">No entries this week.</div></td></tr>')+'</tbody>'}
+$('#allDes').addEventListener('change',renderOverview);
+function renderSetup(){renderOverview();renderMgr();
   
   $('#desList').innerHTML=S.des.length?sortName(S.des).map(d=>`<div class="ent"><span class="dot" style="background:var(--blue)"></span><div><div class="pname">${esc(d.name)}</div><div class="sub">${esc(d.role||'Designer')} · ${esc(d.target||40)} h/week</div><div class="sub" data-acc="${esc(d.id)}"></div></div><span></span><span>${rowCtl('d',d.id)}</span></div>`).join(''):'<div class="empty">No designers yet.</div>';
   $('#prList').innerHTML=S.proj.length?S.proj.map(p=>`<div class="ent"><span class="dot" style="background:${pCol(p.id)}"></span><div><div class="pname">${esc(p.name)}</div><div class="sub">${esc([p.code,p.status].filter(Boolean).join(' · '))} · ${hasC(p)?'score '+score(p):'counts needed'}</div></div><span></span><span>${rowCtl('p',p.id)}</span></div>`).join(''):'<div class="empty">No projects yet.</div>'}

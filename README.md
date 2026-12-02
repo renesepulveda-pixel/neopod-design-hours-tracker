@@ -21,6 +21,7 @@ Source backup of the Neopod Systems designer time tracker.
 | Path | Read | Write |
 | --- | --- | --- |
 | everything (default) | anyone with access | managers (Editors) |
+| `config/managers` | managers | managers |
 | `entries` | managers | managers |
 | `entries/{own account}` | that person | that person |
 
